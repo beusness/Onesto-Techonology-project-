@@ -336,8 +336,7 @@ async function loadAgencyData(){
   save();
 }
 async function start(u){ME=u;bump();log('Signed in: '+u.name+' ('+u.role+')');
-  if(u.role!=='client'){
-    try{await loadAgencyData()}catch(err){console.error('Supabase data load failed:',err);toast('Supabase डेटा लोड नहीं हुआ: '+(err.message||'कनेक्शन/RLS जाँचें'))}
+  {try{await loadAgencyData()}catch(err){console.error('Supabase data load failed:',err);toast('Supabase डेटा लोड नहीं हुआ: '+(err.message||'कनेक्शन/RLS जाँचें'))}
   }if(u.role==='client')cur=u.client;else if(!cl(cur))cur=S.clients[0]?.id??null;page='Dashboard';if(u.mc)return changeUI();hideAuth();render();if(u.role!=='client')runSched();if(u.role==='admin'){S.meta=S.meta||{};if(!S.meta.bk){S.meta.bk=Date.now();save()}else if(Date.now()-S.meta.bk>6048e5)setTimeout(()=>toast('Backup reminder: export a backup from Settings'),1500)}}
 function bump(){if(!ME)return;clearTimeout(IDLE);IDLE=setTimeout(()=>{logout();loginUI()},30*6e4);sset({uid:ME.id,exp:Date.now()+30*6e4})}
 async function logout(){ME=null;clearTimeout(IDLE);sset(null);try{await supabaseClient.auth.signOut()}catch(e){}$('#main').innerHTML='';loginUI()}
