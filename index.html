@@ -291,7 +291,8 @@ async function loadAgencyData(){
   if(!ME) return;
   const isCl=ME.role==='client';
   if(isCl&&!ME.client){S.clients=[];S.tasks=[];S.approvals=[];S.snaps=[];save();return;}
-  const scopeQ=(q,col)=>isCl?q.eq(col,ME.client):q;
+  const sbClient=ME.clientSb||ME.client;
+  const scopeQ=(q,col)=>isCl?q.eq(col,sbClient):q;
   const [{data:remoteClients,error:clientErr},{data:remoteTasks,error:taskErr},{data:remoteApprovals,error:approvalErr}]=await Promise.all([
     scopeQ(supabaseClient.from('clients').select('id,name,website,email,status,plan,industry,notes,created_at,updated_at').order('created_at',{ascending:true}),'id'),
     scopeQ(supabaseClient.from('tasks').select('id,client_id,title,description,priority,status,due_at,created_at,updated_at').order('created_at',{ascending:false}),'client_id'),
@@ -315,6 +316,7 @@ async function loadAgencyData(){
     type:a.content_type||'Other',content:a.content||'',status:a.status||'Pending',
     decision_note:a.decision_note||''
   })).filter(a=>a.client!==null);
+  if(isCl){ME.clientSb=sbClient;ME.client=idMap.get(sbClient)??null;}
   // Restore saved audit snapshots from Supabase without blocking the core agency data load.
   const {data:remoteAudits,error:auditErr}=await scopeQ(supabaseClient.from('audits')
     .select('id,client_id,audit_type,score,summary,findings,audited_by,audited_at,created_at')
